@@ -70,7 +70,7 @@ const RUN_BUTTON = '<form method="post" action="/run/companies"><button>Run scan
 const byYears = (a: ScannedJob, b: ScannedJob): number => (a.yearsMin ?? 99) - (b.yearsMin ?? 99) || a.company.localeCompare(b.company);
 
 export function renderCompanyJobsPage(): string {
-  const head = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Company jobs</title>${STYLE}<h1>Company jobs</h1>${LIVE_PANEL}`;
+  const head = `<!doctype html><meta charset="utf-8"><meta name="viewport" content="width=device-width,initial-scale=1"><title>Company jobs</title>${STYLE}<nav style="margin:0 0 14px;display:flex;gap:16px;flex-wrap:wrap"><a href="/">Dashboard</a><a href="/company-jobs"><b>Company Jobs</b></a><a href="/analytics">Sources &amp; Applications</a><a href="/system">System</a><a href="/history">Application History</a><a href="/jobs/answer-questions">Answer Questions</a><a href="/admin">Admin</a></nav><h1>Company jobs</h1>${LIVE_PANEL}`;
   const progress = readProgress();
   const scan = readLatestScan();
 

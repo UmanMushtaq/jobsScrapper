@@ -396,6 +396,7 @@ interface SidebarNavItem { href: string; label: string; icon: string; }
 const SIDEBAR_NAV_ITEMS: SidebarNavItem[] = [
   { href: '/', label: 'Dashboard', icon: ICON_HOME },
   { href: '/analytics', label: 'Sources &amp; Applications →', icon: ICON_CHART },
+  { href: '/company-jobs', label: 'Company Jobs →', icon: ICON_CHART },
   { href: '/platform-status', label: 'Platform Status →', icon: ICON_SERVER },
   { href: '/system', label: 'System →', icon: ICON_ACTIVITY },
   { href: '/history', label: 'Application History →', icon: ICON_CLOCK },
