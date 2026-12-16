@@ -17,13 +17,14 @@ import { writeFile } from 'node:fs/promises';
 import { ScannedJob, classifyJob } from './classify';
 import { acquireCompanyScanLock, releaseCompanyScanLock } from './lock';
 import { COMPANY_LIST_FILE, dataFile } from './paths';
-import { CompanyInput, CompanyReadResult, closeBrowser, readCompany } from './page-reader';
+import { CompanyInput, closeBrowser, readCompany } from './page-reader';
+import { ScanProgress } from './progress';
 import { isScanDue, markScanFinished } from './schedule';
 
 const SEEN_FILE = (): string => dataFile('company_jobs_seen.json');
 const REPORT_MD = (): string => dataFile('company_jobs_latest.md');
 const REPORT_JSON = (): string => dataFile('company_jobs_latest.json');
-const CONCURRENCY = Number(process.env.COMPANY_SCAN_CONCURRENCY ?? 8);
+const CONCURRENCY = Number(process.env.COMPANY_SCAN_CONCURRENCY ?? 3);
 
 const arg = (name: string): string | undefined => process.argv.find((a) => a.startsWith(`--${name}=`))?.split('=')[1];
 const flag = (name: string): boolean => process.argv.includes(`--${name}`);
@@ -77,25 +78,33 @@ async function main(): Promise<void> {
     const useBrowser = !flag('no-browser');
     console.log(`[company-scan] ${companies.length} companies, browser ${useBrowser ? 'on (only where needed)' : 'off'}. The other sources are paused while this runs.`);
 
-    let done = 0;
-    const results: CompanyReadResult[] = await pool(companies, CONCURRENCY, async (c) => {
-      const r = await withTimeout(readCompany(c, { browser: useBrowser }), 120_000, { company: c.company, tier: c.tier, careerUrl: c.careerUrl, via: 'none', boards: [], jobs: [], note: 'timed out' } as CompanyReadResult);
-      if (++done % 25 === 0) console.log(`[company-scan] ${done}/${companies.length}`);
-      return r;
-    });
-    await closeBrowser();
-
+    // Companies are checked a few at a time. As each one finishes we sort its jobs right away
+    // and report it, so the page can show the scan moving along.
+    const progress = new ScanProgress(companies.length);
     const found: ScannedJob[] = [];
     const seenUrl = new Set<string>();
-    for (const r of results) {
+    let done = 0;
+    // Only a short summary is kept per company. The job texts are thrown away as soon as they
+    // are sorted, otherwise 449 companies of job descriptions would sit in memory all scan long.
+    const results: { company: string; tier: number; jobCount: number; note: string }[] = await pool(companies, CONCURRENCY, async (c) => {
+      progress.begin(c.company);
+      const began = Date.now();
+      const r = await withTimeout(readCompany(c, { browser: useBrowser }), 120_000, { company: c.company, tier: c.tier, careerUrl: c.careerUrl, via: 'none', boards: [], jobs: [], note: 'timed out' } as Awaited<ReturnType<typeof readCompany>>);
+      const mine: ScannedJob[] = [];
       for (const raw of r.jobs) {
         const j = classifyJob(raw, { company: r.company, tier: r.tier, boardGuessed: r.via === 'guessed' });
         if (!j || seenUrl.has(j.url)) continue;
         seenUrl.add(j.url);
         if (maxYears != null && j.yearsMin != null && j.yearsMin > maxYears) continue;
-        found.push(j);
+        mine.push(j);
       }
-    }
+      found.push(...mine);
+      progress.finish({ company: r.company, tier: r.tier, status: mine.length ? 'roles' : r.jobs.length ? 'none' : 'unreadable', roles: mine.length, via: r.via, note: r.note, seconds: Math.round((Date.now() - began) / 1000) }, mine);
+      if (++done % 25 === 0) console.log(`[company-scan] ${done}/${companies.length}`);
+      return { company: r.company, tier: r.tier, jobCount: r.jobs.length, note: r.note };
+    });
+    progress.end();
+    await closeBrowser();
 
     const seenBefore = readJson<Record<string, string>>(SEEN_FILE(), {});
     const firstRun = Object.keys(seenBefore).length === 0;
@@ -107,8 +116,8 @@ async function main(): Promise<void> {
     const recent = found.filter((j) => (ageDays(j.postedAt) ?? 9999) <= freshDays).sort((a, b) => (a.postedAt! < b.postedAt! ? 1 : -1));
     const fresh = found.filter((j) => isNew.has(j.url)).sort(byYears);
     const usable = found.filter((j) => j.german !== 'required').sort(byYears);
-    const read = results.filter((r) => r.jobs.length > 0).length;
-    const unread = results.filter((r) => r.jobs.length === 0);
+    const read = results.filter((r) => r.jobCount > 0).length;
+    const unread = results.filter((r) => r.jobCount === 0);
 
     const md = [
       `# Company job scan, ${new Date().toISOString().slice(0, 10)}`,

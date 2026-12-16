@@ -101,7 +101,7 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
 
     // Timer for the company scan (Monday, Wednesday, Friday). It is separate from the
     // 3 hour and 8 hour source schedulers below.
-    if (shouldEnableScheduler()) this.companyScanHandle = startCompanyScanTimer((m) => this.logger.log(m));
+    if (shouldEnableScheduler()) this.companyScanHandle = startCompanyScanTimer((m) => this.logger.log(m), () => !!(this.activeRun || this.activeFastRun || this.activeApecRun));
 
     if (!shouldEnableScheduler()) {
       this.logger.log('Scheduler disabled; web app is running in health/dashboard mode only.');

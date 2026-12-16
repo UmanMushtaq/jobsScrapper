@@ -322,6 +322,15 @@ export async function runJobSearchOnce(
   }), profile);
   await redisLog('info', 'run', 'Run started');
 
+  // If the company scan is started while this run is going, stop at the next safe point.
+  // The scan then has the server to itself (and the memory), and the next normal run goes ahead later.
+  const pauseForCompanyScan = async (where: string): Promise<RunSummary | null> => {
+    if (!isCompanyScanRunning()) return null;
+    console.log(`[run] company scan started, pausing this run (${where})`);
+    await updateState(stateFile, (current) => ({ ...current, lastRunStatus: 'idle' }), profile);
+    return { reportPath: '', allJobsCount: 0, freshJobsCount: 0, matchCount: 0, matches: [], blockedSources: BLOCKED_SOURCES, activeSources: [], ranAt: new Date().toISOString() };
+  };
+
   try {
     const [seenUrls, appliedUrls, dismissedUrls, sentUrls, noDateSeenUrls] = await Promise.all([
       readUrlSet(seenFile, 'seen_urls', { ttlMs: seenTtlMs }),
@@ -399,7 +408,8 @@ export async function runJobSearchOnce(
     // Run only ONE Playwright source per slow run to stay under 512MB RAM.
     // Rotate between cadremploi, hellowork, eurobrussels, nofluffjobs using Redis to track last run.
     const playwrightResults: SourceRunResult[] = [];
-    if (playwrightSources.length > 0) {
+    // The browser is the heaviest part, so it is skipped when the company scan has started.
+    if (playwrightSources.length > 0 && !isCompanyScanRunning()) {
       let s: (typeof playwrightSources)[number];
       if (playwrightSources.length === 1) {
         // Single-source run (e.g. APEC-only scheduler): run it directly,
@@ -432,6 +442,8 @@ export async function runJobSearchOnce(
     }
 
     const sourceResults: SourceRunResult[] = [...fastResults, ...playwrightResults];
+    const pausedAfterFetch = await pauseForCompanyScan('after fetching');
+    if (pausedAfterFetch) return pausedAfterFetch;
     const jobMap = new Map<string, JobPosting>();
     // Also dedup by title+company+source to catch same job posted under multiple tracking URLs
     const jobDedupeKeys = new Set<string>();
@@ -626,6 +638,9 @@ export async function runJobSearchOnce(
     const unseenRaw = slicedMatches.filter((m) => !sentUrls.has(safeNorm(m.job.canonicalUrl)));
     const alreadySentCount = slicedMatches.length - unseenRaw.length;
     console.log(`[notify] ${slicedMatches.length} scored → ${unseenRaw.length} not yet sent (${alreadySentCount} already sent before)`);
+
+    const pausedBeforeAi = await pauseForCompanyScan('before the AI step');
+    if (pausedBeforeAi) return pausedBeforeAi;
 
     // ── AI enrichment with Gemini-overload (503) retry ───────────────────────
     // When Gemini returns 503 "high demand", we pause up to 1 hour and retry

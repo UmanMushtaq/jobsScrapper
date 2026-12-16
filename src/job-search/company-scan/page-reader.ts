@@ -4,6 +4,7 @@
 //   2. Playwright, but only if that found nothing and the page needs JavaScript to show jobs.
 //   3. Guess the hiring-system name from the company name. This can hit a different company
 //      with a similar name, so those results are marked with a warning.
+import { readFileSync } from 'node:fs';
 import { acquirePlaywrightLock } from '../sources/playwright-queue';
 import { AtsBoard, RawJob, decodeEntities, detectBoards, fetchBoard, httpGet, toText } from './ats';
 
@@ -92,8 +93,22 @@ function slugGuesses(name: string): string[] {
   return [...new Set([base.replace(/[^a-z0-9]/g, ''), base.replace(/[^a-z0-9]+/g, '-').replace(/^-|-$/g, '')])].filter((s) => s.length >= 3);
 }
 
+// How full the server's memory is, 0 to 1. Containers (Render) have a limit that the normal
+// os.freemem() does not know about, so we read it from the container itself. Returns 0 when
+// we cannot tell, for example on a laptop.
+export function memoryUsedShare(): number {
+  const read = (f: string): number => { try { return Number(readFileSync(f, 'utf8').trim()); } catch { return NaN; } };
+  const limit = read('/sys/fs/cgroup/memory.max');
+  const used = read('/sys/fs/cgroup/memory.current');
+  if (Number.isFinite(limit) && Number.isFinite(used) && limit > 0) return used / limit;
+  const limitV1 = read('/sys/fs/cgroup/memory/memory.limit_in_bytes');
+  const usedV1 = read('/sys/fs/cgroup/memory/memory.usage_in_bytes');
+  return Number.isFinite(limitV1) && Number.isFinite(usedV1) && limitV1 > 0 && limitV1 < 1e13 ? usedV1 / limitV1 : 0;
+}
+
 // Playwright. One browser is shared by all companies, it starts only when first needed,
-// and pages are opened one at a time to keep memory low.
+// and pages are opened one at a time to keep memory low. If the server is already using
+// most of its memory we skip the browser for that page instead of risking a restart.
 type PwBrowser = { newContext: (o?: object) => Promise<any>; close: () => Promise<void> };
 let browser: PwBrowser | null = null;
 export async function closeBrowser(): Promise<void> {
@@ -102,10 +117,11 @@ export async function closeBrowser(): Promise<void> {
 
 async function renderPage(url: string): Promise<{ html: string; requests: string[] } | null> {
   return acquirePlaywrightLock(async () => {
+    if (memoryUsedShare() > 0.65) return null;
     try {
       if (!browser) {
         const { chromium } = await import('playwright');
-        browser = (await chromium.launch({ headless: true })) as unknown as PwBrowser;
+        browser = (await chromium.launch({ headless: true, args: ['--disable-dev-shm-usage', '--disable-gpu', '--no-zygote', '--disable-extensions'] })) as unknown as PwBrowser;
       }
       const ctx = await browser.newContext({ userAgent: 'Mozilla/5.0 (compatible; personal-job-board-reader)' });
       const page = await ctx.newPage();

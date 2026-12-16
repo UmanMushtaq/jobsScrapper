@@ -18,7 +18,7 @@ export async function httpGet(url: string, timeoutMs = 15000): Promise<{ url: st
   try {
     const res = await fetch(url, { headers: { 'User-Agent': UA, 'Accept-Language': 'en' }, redirect: 'follow', signal: AbortSignal.timeout(timeoutMs) });
     if (!res.ok) return null;
-    return { url: res.url, body: (await res.text()).slice(0, 4_000_000) };
+    return { url: res.url, body: (await res.text()).slice(0, 1_500_000) };
   } catch {
     return null;
   }

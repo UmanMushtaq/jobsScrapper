@@ -13,6 +13,7 @@ import { Response } from 'express';
 import { AppService } from './app.service';
 import { RevertDestination } from './job-search/run';
 import { renderCompanyJobsPage } from './job-search/company-scan/page';
+import { readProgress } from './job-search/company-scan/progress';
 import { startCompanyScanProcess } from './job-search/company-scan/in-app-timer';
 
 @Controller()
@@ -111,6 +112,12 @@ export class AppController {
   @Header('content-type', 'text/html; charset=utf-8')
   companyJobs(): string {
     return renderCompanyJobsPage();
+  }
+
+  // Live progress of a running scan. The page above asks for this every two seconds.
+  @Get('company-jobs/progress')
+  companyJobsProgress(): unknown {
+    return readProgress();
   }
 
   // The "Run scan now" button on that page. The scan runs in its own process, so this returns at once.
