@@ -42,8 +42,8 @@ const LIVE_PANEL = `
     if (p.running && p.current.length) html += '<div>Reading now: ' + p.current.map(function (c) { return '<span class="chip">' + esc(c) + '</span>'; }).join('') + '</div>';
     html += '<details ' + (p.running ? 'open' : '') + ' style="margin-top:8px"><summary>Company by company</summary><div id="log" style="max-height:260px;overflow:auto;margin-top:6px">';
     p.log.slice(0, 120).forEach(function (e) {
-      var mark = e.status === 'roles' ? '<span class="ok">✓ ' + e.roles + ' role' + (e.roles > 1 ? 's' : '') + '</span>' : e.status === 'none' ? '<span class="dim">– read, no match</span>' : '<span class="warn">! could not read</span>';
-      html += '<div>' + esc(e.company) + ' &nbsp; ' + mark + ' <span class="dim">' + esc(e.via === 'none' ? e.note : e.via) + ', ' + e.seconds + 's</span></div>';
+      var mark = e.status === 'roles' ? '<span class="ok">✓ ' + e.roles + ' role' + (e.roles > 1 ? 's' : '') + '</span>' : e.status === 'none' ? '<span class="dim">– read, no Node/full-stack role open</span>' : '<span class="warn">! page did not load</span>';
+      html += '<div>' + esc(e.company) + ' &nbsp; ' + mark + ' <span class="dim">' + esc(e.status === 'unreadable' ? e.note : e.via === 'none' ? '' : 'via ' + e.via) + ', ' + e.seconds + 's</span></div>';
     });
     live.innerHTML = html + '</div></details>';
     if (wasRunning && !p.running) setTimeout(function () { location.reload(); }, 1200);

@@ -99,7 +99,7 @@ async function main(): Promise<void> {
         mine.push(j);
       }
       found.push(...mine);
-      progress.finish({ company: r.company, tier: r.tier, status: mine.length ? 'roles' : r.jobs.length ? 'none' : 'unreadable', roles: mine.length, via: r.via, note: r.note, seconds: Math.round((Date.now() - began) / 1000) }, mine);
+      progress.finish({ company: r.company, tier: r.tier, status: mine.length ? 'roles' : /did not load|timed out|no career link/.test(r.note) ? 'unreadable' : 'none', roles: mine.length, via: r.via, note: r.note, seconds: Math.round((Date.now() - began) / 1000) }, mine);
       if (++done % 25 === 0) console.log(`[company-scan] ${done}/${companies.length}`);
       return { company: r.company, tier: r.tier, jobCount: r.jobs.length, note: r.note };
     });
