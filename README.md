@@ -253,3 +253,23 @@ Edit `job_search_profile.json` to update search preferences:
 - `search.experience.min` / `search.experience.max`: experience filter bounds
 - `search.excludedTitleKeywords`: title words that disqualify a job
 - `search.excludedCountries`: country codes to always reject
+
+---
+
+## Company scan (no AI, no tokens)
+
+Goes through every company in `company_list.json` (a copy of the Google Sheet "Company Targets" tab) and lists the Node.js, NestJS and full-stack roles, with the years of experience each one asks for. Results are on the dashboard at `/company-jobs`, which also has a "Run scan now" button.
+
+```
+npm run jobs:companies                       # every company
+npm run jobs:companies -- --tier=1           # one tier
+npm run jobs:companies -- --company=sumup    # one company
+npm run jobs:companies -- --no-browser       # web requests only, no Playwright
+npm run jobs:companies -- --max-years=5      # hide roles that ask for more than 5 years
+```
+
+- For each company it tries the public job lists of the common hiring systems first (Ashby, Personio, Greenhouse, Lever, Recruitee, Workable, Breezy, SmartRecruiters, join.com), then the career page itself, and uses Playwright only when the page needs JavaScript.
+- It runs by itself on Monday, Wednesday and Friday at 08:00 Paris time, started by a timer inside the app, so Render needs no cron job. If the server was down on a scan day it catches up. Change the days with `COMPANY_SCAN_DAYS` (0 is Sunday) and the hour with `COMPANY_SCAN_HOUR`. `COMPANY_SCAN_IN_APP=false` turns the timer off.
+- While it works it holds a lock file, so the normal run does not start, and one that is already going stops before its next source.
+- Files go to `COMPANY_DATA_DIR` (set it to `/data` on Render so the disk keeps them). Without a persistent disk everything still works, but "new since the last scan" starts over after each restart.
+- To update the company list, export the sheet again into `company_list.json` (`company`, `careerUrl`, `tier`).

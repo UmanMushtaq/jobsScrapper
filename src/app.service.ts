@@ -10,6 +10,7 @@ import { join } from 'node:path';
 import { Response } from 'express';
 import { enrichMatch, generateShortAnswers, getGeminiModuleState, lastGeminiError, MODELS as GEMINI_MODELS, resetGeminiQuotaState } from './job-search/ai-enrichment';
 import { loadSearchProfile } from './job-search/profile';
+import { startCompanyScanTimer } from './job-search/company-scan/in-app-timer';
 import {
   FAST_SOURCES,
   JobDecisionMeta,
@@ -81,6 +82,7 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
   private apecIntervalHandle: NodeJS.Timeout | null = null;
   private pingHandle: NodeJS.Timeout | null = null;
   private geminiResetHandle: NodeJS.Timeout | null = null;
+  private companyScanHandle: NodeJS.Timeout | null = null;
   private activeRun: Promise<void> | null = null;       // slow (all sources)
   private activeFastRun: Promise<void> | null = null;   // fast (no-ScraperAPI sources)
   private activeApecRun: Promise<void> | null = null;   // APEC full pipeline
@@ -96,6 +98,10 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
 
     this.startSelfPing();
     void this.registerTelegramWebhook();
+
+    // Timer for the company scan (Monday, Wednesday, Friday). It is separate from the
+    // 3 hour and 8 hour source schedulers below.
+    if (shouldEnableScheduler()) this.companyScanHandle = startCompanyScanTimer((m) => this.logger.log(m));
 
     if (!shouldEnableScheduler()) {
       this.logger.log('Scheduler disabled; web app is running in health/dashboard mode only.');
@@ -149,6 +155,10 @@ export class AppService implements OnModuleInit, OnModuleDestroy {
   }
 
   onModuleDestroy(): void {
+    if (this.companyScanHandle) {
+      clearInterval(this.companyScanHandle);
+      this.companyScanHandle = null;
+    }
     if (this.intervalHandle) {
       clearInterval(this.intervalHandle);
       this.intervalHandle = null;

@@ -1,4 +1,5 @@
 import { JobPosting, SearchSettings } from '../types';
+import { isCompanyScanRunning } from '../company-scan/lock';
 
 export interface JobSource {
   name: string;
@@ -22,6 +23,7 @@ export class JobSourceRegistry {
     );
 
     for (const source of sortedSources) {
+      if (isCompanyScanRunning()) { console.log('Company scan started, stopping here so the other sources pause.'); break; }
       console.log(`Fetching from ${source.name}...`);
       try {
         const jobs = await source.fetch(queries, settings);

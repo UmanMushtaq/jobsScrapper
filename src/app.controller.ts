@@ -12,6 +12,8 @@ import {
 import { Response } from 'express';
 import { AppService } from './app.service';
 import { RevertDestination } from './job-search/run';
+import { renderCompanyJobsPage } from './job-search/company-scan/page';
+import { startCompanyScanProcess } from './job-search/company-scan/in-app-timer';
 
 @Controller()
 export class AppController {
@@ -102,6 +104,20 @@ export class AppController {
   async runNow(@Res() response: Response): Promise<void> {
     await this.appService.runNow();
     response.redirect('/');
+  }
+
+  // Results of the company scan (Node.js / NestJS / full-stack roles at the companies in the sheet).
+  @Get('company-jobs')
+  @Header('content-type', 'text/html; charset=utf-8')
+  companyJobs(): string {
+    return renderCompanyJobsPage();
+  }
+
+  // The "Run scan now" button on that page. The scan runs in its own process, so this returns at once.
+  @Post('run/companies')
+  runCompanies(@Res() response: Response): void {
+    startCompanyScanProcess([], (m) => console.log(m));
+    response.redirect('/company-jobs');
   }
 
   @Post('run/apec')

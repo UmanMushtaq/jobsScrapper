@@ -10,6 +10,7 @@
     "format": "prettier --write \"src/**/*.ts\" \"test/**/*.ts\"",
     "jobs:scan": "npm run build && node dist/job-search/run.js",
     "jobs:scan:dev": "ts-node src/job-search/run.ts",
+    "jobs:companies": "ts-node src/job-search/company-scan/run.ts",
     "jobs:applied:add": "ts-node src/job-search/mark-applied.ts",
     "jobs:dismiss:add": "ts-node src/job-search/mark-dismissed.ts",
     "start": "nest start",

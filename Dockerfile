@@ -33,6 +33,7 @@ RUN npx playwright install chromium
 COPY --from=build /app/dist ./dist
 COPY job_search_profile.json ./job_search_profile.json
 COPY job_search_profile.md ./job_search_profile.md
+COPY company_list.json ./company_list.json
 COPY .env.example ./.env.example
 
 # Start the NestJS server (not the job scraper)

@@ -4,6 +4,7 @@ import { AiEnrichment, enrichMatch, clearGeminiOverloadFlag, isGeminiOverloaded 
 import { reconcileScores } from './reconciliation';
 import { normalizeCompanyName } from './rejected-companies';
 import { checkFollowups } from './followup';
+import { isCompanyScanRunning } from './company-scan/lock';
 import { scoreJob } from './matcher';
 import { buildPreferenceContext, buildPreferenceModel } from './preference';
 import { loadSearchProfile } from './profile';
@@ -271,6 +272,11 @@ export async function runJobSearchOnce(
   onlySources?: string[],
 ): Promise<RunSummary> {
   const profile = overrideProfile ?? (await loadSearchProfile());
+  // While the company scan is working, the other sources wait. Only one thing runs at a time.
+  if (isCompanyScanRunning()) {
+    console.log('[run] company scan is running, skipping this run so the other sources stay paused');
+    return { reportPath: '', allJobsCount: 0, freshJobsCount: 0, matchCount: 0, matches: [], blockedSources: BLOCKED_SOURCES, activeSources: [], ranAt: new Date().toISOString() };
+  }
   if (isRedisAvailable()) {
     console.log('[storage] Redis (Upstash) — state persists across restarts');
   } else {
