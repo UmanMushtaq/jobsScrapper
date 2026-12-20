@@ -53,6 +53,7 @@ import { HimalayasSource } from './sources/himalayas.source';
 import { NodeskSource } from './sources/nodesk.source';
 import { GlassdoorSource } from './sources/glassdoor.source';
 import { DuunitoriSource } from './sources/duunitori.source';
+import { LandingJobsSource, WorkableSearchSource, WorkingNomadsSource } from './sources/open-feeds';
 import { EuresSource } from './sources/eures.source';
 import { JoobleJobsSource } from './sources/jooble.source';
 import { EnglishJobsDeSource } from './sources/englishjobs-de.source';
@@ -173,6 +174,9 @@ export const allSources = [
   new EnglishJobsDeSource(),
   new GermanTechJobsSource(),
   new GoogleAtsSearchSource(),
+  new WorkingNomadsSource(),
+  new WorkableSearchSource(),
+  new LandingJobsSource(),
 ];
 // Derived from allSources (see comment above) — never hand-maintained again.
 const ACTIVE_SOURCES = allSources.filter((s) => isSourceCountryAllowed(s.name)).map((s) => s.name);
@@ -203,6 +207,10 @@ export const FAST_SOURCES = [
   'jobicy.com',
   'jobware.de',
   'justjoin.it',
+  // Open feeds, no ScraperAPI and no browser (added December 2026).
+  'workingnomads.com',
+  'workable.com',
+  'landing.jobs',
   // Official EURES public API, no ScraperAPI — registered the same way France Travail
   // is (July 14 2026 EURES rebuild: full 14-country coverage + manual runner).
   'eures.europa.eu',

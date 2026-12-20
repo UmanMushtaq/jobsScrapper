@@ -60,6 +60,9 @@ export const MULTI_COUNTRY_SOURCES = new Set([
   'himalayas.app',
   'nodesk.co',
   'news.ycombinator.com',
+  'workingnomads.com',
+  'workable.com',
+  'landing.jobs',
 ]);
 
 const EUROPE_WIDE = /\b(europe|european|emea|eu)\b/i;
