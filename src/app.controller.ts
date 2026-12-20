@@ -110,7 +110,7 @@ export class AppController {
   // Results of the company scan (Node.js / NestJS / full-stack roles at the companies in the sheet).
   @Get('company-jobs')
   @Header('content-type', 'text/html; charset=utf-8')
-  companyJobs(): string {
+  async companyJobs(): Promise<string> {
     return renderCompanyJobsPage();
   }
 
