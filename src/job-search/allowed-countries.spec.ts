@@ -8,7 +8,7 @@ import {
 } from './allowed-countries';
 
 describe('allowed countries', () => {
-  it('is exactly FR, DE, NL, SE, DK, NO, FI', () => {
+  it('is exactly FR, DE, NL, SE, DK, NO, FI, LU, PL', () => {
     expect(ALLOWED_COUNTRIES).toEqual([
       'FR',
       'DE',
@@ -17,6 +17,8 @@ describe('allowed countries', () => {
       'DK',
       'NO',
       'FI',
+      'LU',
+      'PL',
     ]);
   });
 
@@ -24,14 +26,8 @@ describe('allowed countries', () => {
     'ictjob.be',
     'jobat.be',
     'eurobrussels.com',
-    'theprotocol.it',
-    'justjoin.it',
-    'nofluffjobs.com',
     'infojobs.it',
     'talent.it',
-    'jobs.lu',
-    'moovijob.com',
-    'pracuj.pl',
   ])('skips %s', (name) => {
     expect(isSourceCountryAllowed(name)).toBe(false);
   });
@@ -42,6 +38,10 @@ describe('allowed countries', () => {
     'jobbird.nl',
     'arbetsformedlingen.se',
     'duunitori.fi',
+    'jobs.lu',
+    'moovijob.com',
+    'justjoin.it',
+    'pracuj.pl',
     'adzuna.com',
     'greenhouse.io',
   ])('keeps %s', (name) => {
@@ -63,6 +63,7 @@ describe('allowed countries', () => {
     ['EMEA', null],
     ['Anywhere in Europe', null],
     ['Berlin, Germany', 'DE'],
+    ['Warsaw, Poland', 'PL'],
     ['Stockholm', null],
     ['Oslo, Norway', null],
     ['Remote', null],
@@ -75,7 +76,6 @@ describe('allowed countries', () => {
   );
 
   it.each([
-    ['Warsaw, Poland', 'PL'],
     ['London', null],
     ['Remote - United States', 'US'],
     ['Madrid', null],

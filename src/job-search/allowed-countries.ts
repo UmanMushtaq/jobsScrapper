@@ -4,7 +4,9 @@ import { inferCountryCode } from './sources/country-codes';
 // Countries the bot searches in. Single-country sources outside this list are skipped
 // at run time (their files stay registered in allSources), and multi-country sources
 // have individual jobs in other specific countries dropped.
-export const ALLOWED_COUNTRIES = ['FR', 'DE', 'NL', 'SE', 'DK', 'NO', 'FI'];
+// LU and PL were added in December 2026: the profile targets Luxembourg and Poland, and their
+// boards (jobs.lu, justjoin.it and the others) were being skipped before.
+export const ALLOWED_COUNTRIES = ['FR', 'DE', 'NL', 'SE', 'DK', 'NO', 'FI', 'LU', 'PL'];
 
 // Country of every single-country source in allSources. Sources not listed here are
 // multi-country (aggregators, ATS boards, remote boards) and are always run.
