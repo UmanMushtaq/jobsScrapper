@@ -1585,7 +1585,7 @@ function renderCvHtml(
     <div class="cv-section">
       <div class="cv-label">Summary</div>
       <div class="cv-body">
-        Node.js / NestJS Engineer with 4+ years building production-grade microservices in fintech, crypto, and SaaS
+        Node.js / NestJS Engineer with 5+ years building production-grade microservices in fintech, crypto, and SaaS
         environments. Specialised in scalable backend systems and event-driven architecture (RabbitMQ, Kafka), with
         strong experience in TypeScript, PostgreSQL, Docker, AWS, and CI/CD pipelines. Currently in France on a
         job-search residence permit. Eligible for a fast changement de statut to an employee work permit once a
