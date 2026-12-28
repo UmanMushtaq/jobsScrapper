@@ -547,7 +547,7 @@ const TARGET_COUNTRIES = [
 // field to veto it.
 export const HARD_SKIP_RULEBOOK =
   `=== HARD SKIP RULEBOOK (authoritative — check every rule explicitly below, one by one; do not form a vague holistic impression) ===\n` +
-  `Candidate profile: Backend Engineer, Node.js/NestJS/TypeScript, 4 years production experience, based in Paris, ` +
+  `Candidate profile: Backend Engineer, Node.js/NestJS/TypeScript, 5 years production experience, based in Paris, ` +
   `France, holding a French APS visa (no sponsorship needed for France-based roles), open to relocation across: ` +
   `${TARGET_COUNTRIES.join(', ')}.\n\n` +
   `If ANY of the following 9 rules is true, the job is a HARD SKIP: set hardSkipTriggered=true, cite the specific ` +
@@ -593,7 +593,7 @@ export const HARD_SKIP_RULEBOOK =
 
 export const CANDIDATE_PROFILE =
   `=== CANDIDATE PROFILE (authoritative) ===\n` +
-  `  Experience: 4 years production backend engineering\n` +
+  `  Experience: 5 years production backend engineering\n` +
   `  Hands-on:   Node.js, NestJS, TypeScript, PostgreSQL, MongoDB, Redis, Docker, GitHub Actions, AWS EC2 and S3\n` +
   `  Design level: Kafka and RabbitMQ\n` +
   `  Languages:  English fluent, French A1\n` +
@@ -636,8 +636,8 @@ export const SYSTEM_INSTRUCTION = (name: string, expYears: number, cvText: strin
   `  stackMatch: brief assessment of how the job's primary stack compares to the candidate's Node.js/NestJS/` +
   `TypeScript stack (e.g. "Node.js and NestJS both explicitly required, strong match" or "Primary stack is Java/` +
   `Spring, Node.js not mentioned").\n` +
-  `  experienceNote: stated experience requirement vs the candidate's 4 years (e.g. "Requires 3-5 years, minimum 3, ` +
-  `candidate has 4", "Ideally 5+ years, not a stated minimum" or "No experience requirement stated").\n` +
+  `  experienceNote: stated experience requirement vs the candidate's 5 years (e.g. "Requires 3-5 years, minimum 3, ` +
+  `candidate has 5", "Ideally 5+ years, not a stated minimum" or "No experience requirement stated").\n` +
   `  confidence: "high"/"medium"/"low" — how confident you are in this assessment overall. Use "low" or "medium" ` +
   `when a working-language requirement is unconfirmed rather than guessing, or when key JD details are ambiguous.\n` +
   `  reasoning: 1-3 sentence plain explanation of the overall assessment.\n` +
