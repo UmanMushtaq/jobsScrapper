@@ -40,7 +40,7 @@ export interface SearchSettings {
   // detectExperiencePenalty()'s `minYears > maxYears` (free-text, EN/FR/DE via
   // experience-parser.ts). A requirement of exactly `max`, or phrased as the lower bound
   // of an open-ended/ranged requirement (e.g. "5+ years", "5-10 years"), is NOT rejected.
-  // Current value: max 5 — Uman has 4 years and is a reasonable stretch candidate at the
+  // Current value: max 5 — Uman has 5 years, a comfortable match at the
   // 5-year floor, but 6+ is a hard skip regardless of stack fit or other scoring.
   experience: {
     min: number;
