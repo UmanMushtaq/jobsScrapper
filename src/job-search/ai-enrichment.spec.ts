@@ -203,7 +203,7 @@ describe('Gemini prompt content', () => {
   it('states the candidate profile', () => {
     expect(prompt).toContain(CANDIDATE_PROFILE);
     for (const fact of [
-      '4 years production backend',
+      '5 years production backend',
       'Node.js, NestJS, TypeScript, PostgreSQL, MongoDB, Redis, Docker, GitHub Actions, AWS EC2 and S3',
       'Kafka and RabbitMQ',
       'English fluent, French A1',
